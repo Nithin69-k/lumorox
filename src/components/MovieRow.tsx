@@ -2,6 +2,7 @@ import { useId, useRef } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import type { Movie } from "@/data/movies";
 import { MovieCard } from "./MovieCard";
+import { Button } from "@/components/ui/button";
 
 interface Props {
   title: string;
@@ -37,7 +38,7 @@ export function MovieRow({ title, movies, emptyHint, ranked, subtitle }: Props) 
     if (!emptyHint) return null; // never leave an empty band at the end of a page
     return (
       <section className="container mx-auto px-4 py-6">
-        <h2 className="font-display text-2xl tracking-wide sm:text-3xl">{title}</h2>
+        <h2 className="font-display text-2xl text-foreground sm:text-3xl">{title}</h2>
         <p className="mt-2 text-sm text-muted-foreground">{emptyHint}</p>
       </section>
     );
@@ -46,34 +47,38 @@ export function MovieRow({ title, movies, emptyHint, ranked, subtitle }: Props) 
 
 
   return (
-    <section className="relative py-6 sm:py-7" aria-labelledby={headingId}>
+    <section id={title === "Top 10 Today" ? "discover" : undefined} className="relative py-6 sm:py-7" aria-labelledby={headingId}>
       <div className="container mx-auto flex items-end justify-between gap-4 px-4">
         <div className="min-w-0">
-          <h2 id={headingId} className="text-gradient font-display text-xl tracking-wide sm:text-2xl md:text-3xl">
+          <h2 id={headingId} className="font-display text-xl text-foreground sm:text-2xl md:text-3xl">
             {title}
           </h2>
           {subtitle && <p className="mt-1 text-xs text-muted-foreground">{subtitle}</p>}
           <div className="accent-rule mt-2" />
         </div>
         <div className="hidden shrink-0 gap-2 sm:flex">
-          <button
+          <Button
             type="button"
+            variant="outline"
+            size="icon"
             aria-label={`Scroll ${title} left`}
             aria-controls={listId}
             onClick={() => scroll(-1)}
-            className="grid h-11 w-11 place-items-center rounded-full glass text-foreground transition hover:scale-110 hover:bg-brand hover:text-brand-foreground hover:shadow-[var(--shadow-glow)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+            className="h-10 w-10 rounded-full border-border bg-background text-foreground transition hover:border-brand hover:bg-brand hover:text-brand-foreground"
           >
             <ChevronLeft aria-hidden className="h-5 w-5" />
-          </button>
-          <button
+          </Button>
+          <Button
             type="button"
+            variant="outline"
+            size="icon"
             aria-label={`Scroll ${title} right`}
             aria-controls={listId}
             onClick={() => scroll(1)}
-            className="grid h-11 w-11 place-items-center rounded-full glass text-foreground transition hover:scale-110 hover:bg-brand hover:text-brand-foreground hover:shadow-[var(--shadow-glow)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+            className="h-10 w-10 rounded-full border-border bg-background text-foreground transition hover:border-brand hover:bg-brand hover:text-brand-foreground"
           >
             <ChevronRight aria-hidden className="h-5 w-5" />
-          </button>
+          </Button>
         </div>
       </div>
       <ul

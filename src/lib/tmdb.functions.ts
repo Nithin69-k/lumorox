@@ -341,6 +341,12 @@ export const discoverMovies = createServerFn({ method: "GET" })
 
 interface TmdbDetails extends TmdbListItem {
   runtime?: number;
+  original_title?: string;
+  original_name?: string;
+  original_language?: string;
+  origin_country?: string[];
+  production_countries?: { iso_3166_1: string; name: string }[];
+  tagline?: string;
   genres?: { id: number; name: string }[];
   credits?: { cast?: { name: string }[]; crew?: { name: string; job: string }[] };
   videos?: { results?: { site: string; type: string; key: string; official?: boolean }[] };
@@ -388,9 +394,37 @@ export const getMovieDetails = createServerFn({ method: "GET" })
         posterUrl: it.poster_path ? `${IMG}/w500${it.poster_path}` : null,
         backdropUrl: it.backdrop_path ? `${IMG}/original${it.backdrop_path}` : null,
         trailerYoutubeId: trailer?.key ?? null,
+        ...((it.original_title || it.original_name)
+          ? { originalTitle: it.original_title || it.original_name }
+          : {}),
+        ...(it.original_language ? { originalLanguage: it.original_language } : {}),
+        ...((it.origin_country?.[0] || it.production_countries?.[0]?.iso_3166_1)
+          ? { originCountry: it.origin_country?.[0] || it.production_countries?.[0]?.iso_3166_1 }
+          : {}),
+        ...(it.production_countries?.[0]?.name ? { countryName: it.production_countries[0].name } : {}),
+        ...(it.tagline ? { tagline: it.tagline } : {}),
       };
     } catch {
       return fbDetails(data.id);
+    }
+  });
+
+export const getMovieImages = createServerFn({ method: "GET" })
+  .inputValidator((d: { id: string }) => z.object({ id: z.string() }).parse(d))
+  .handler(async ({ data }): Promise<string[]> => {
+    try {
+      const tv = isTvId(data.id);
+      const images = await tmdb<{ backdrops?: { file_path: string; vote_average?: number }[] }>(
+        `${tv ? "/tv" : "/movie"}/${rawId(data.id)}/images`,
+        { include_image_language: "en,null" },
+      );
+      return (images.backdrops ?? [])
+        .filter((image) => image.file_path)
+        .sort((a, b) => (b.vote_average ?? 0) - (a.vote_average ?? 0))
+        .slice(0, 9)
+        .map((image) => `${IMG}/w780${image.file_path}`);
+    } catch {
+      return [];
     }
   });
 

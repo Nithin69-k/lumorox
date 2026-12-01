@@ -16,6 +16,11 @@ export interface Movie {
   posterUrl?: string | null;
   backdropUrl?: string | null;
   trailerYoutubeId?: string | null;
+  originalTitle?: string;
+  originalLanguage?: string;
+  originCountry?: string;
+  countryName?: string;
+  tagline?: string;
 }
 
 const m = (

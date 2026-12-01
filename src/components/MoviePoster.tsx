@@ -6,10 +6,11 @@ interface Props {
   movie: Pick<Movie, "title" | "posterHue" | "posterUrl" | "year">;
   className?: string;
   rounded?: string;
+  loading?: "eager" | "lazy";
 }
 
 /** Cinematic generated poster — used when no remote poster URL is available. */
-export function MoviePoster({ movie, className, rounded = "rounded-lg" }: Props) {
+export function MoviePoster({ movie, className, rounded = "rounded-lg", loading = "lazy" }: Props) {
   const [imageFailed, setImageFailed] = useState(false);
 
   useEffect(() => {
@@ -21,7 +22,7 @@ export function MoviePoster({ movie, className, rounded = "rounded-lg" }: Props)
       <img
         src={movie.posterUrl}
         alt={`${movie.title} poster`}
-        loading="lazy"
+        loading={loading}
         decoding="async"
         referrerPolicy="no-referrer"
         onError={() => setImageFailed(true)}

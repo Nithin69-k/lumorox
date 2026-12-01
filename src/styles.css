@@ -71,6 +71,14 @@
   --brand-foreground: oklch(0.98 0.005 280);
 
   --gold: oklch(0.82 0.15 85);
+  --cinema-teal: oklch(0.72 0.11 184);
+  --genre-coral: oklch(0.40 0.14 28);
+  --genre-amber: oklch(0.43 0.12 76);
+  --genre-jade: oklch(0.38 0.10 160);
+  --genre-cerulean: oklch(0.40 0.10 232);
+  --genre-rose: oklch(0.39 0.12 2);
+  --genre-olive: oklch(0.42 0.09 118);
+  --genre-ink: oklch(0.97 0.005 280);
 
   --destructive: oklch(0.62 0.24 27);
   --destructive-foreground: oklch(0.98 0.005 280);
@@ -233,4 +241,26 @@
   text-shadow: 0 8px 30px oklch(0 0 0 / 0.8);
   line-height: 0.8;
 }
+
+@utility eyebrow-label {
+  color: var(--color-gold);
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  line-height: 1.4;
+  text-transform: uppercase;
+}
+
+@utility genre-tile {
+  background-color: var(--genre-tone, var(--genre-coral));
+  color: var(--genre-ink);
+  &:hover { border-color: var(--color-gold); }
+}
+
+.genre-grid > :nth-child(6n + 1) .genre-tile { --genre-tone: var(--genre-coral); }
+.genre-grid > :nth-child(6n + 2) .genre-tile { --genre-tone: var(--genre-jade); }
+.genre-grid > :nth-child(6n + 3) .genre-tile { --genre-tone: var(--genre-amber); }
+.genre-grid > :nth-child(6n + 4) .genre-tile { --genre-tone: var(--genre-cerulean); }
+.genre-grid > :nth-child(6n + 5) .genre-tile { --genre-tone: var(--genre-rose); }
+.genre-grid > :nth-child(6n) .genre-tile { --genre-tone: var(--genre-olive); }
 
