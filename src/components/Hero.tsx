@@ -25,6 +25,7 @@ export function Hero({ movie }: { movie: Movie }) {
           movie={{ ...movie, posterUrl: movie.backdropUrl ?? movie.posterUrl }}
           rounded=""
           loading="eager"
+          alt=""
           className="object-cover object-[center_32%] brightness-[0.58]"
         />
       </div>

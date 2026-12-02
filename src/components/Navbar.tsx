@@ -47,12 +47,15 @@ export function Navbar() {
       )}
     >
       <div className="container mx-auto flex h-16 items-center justify-between gap-3 px-4">
-        <Link to="/" className="flex items-center gap-2">
-          <div className="grid h-9 w-9 place-items-center rounded-md brand-gradient shadow-[var(--shadow-glow)]">
-            <Film className="h-5 w-5 text-white" />
+        <Link to="/" className="flex items-center gap-2.5">
+          <div className="grid h-9 w-9 place-items-center rounded-sm brand-gradient shadow-[var(--shadow-glow)]">
+            <Film className="h-5 w-5 text-brand-foreground" />
           </div>
-          <span className="font-display text-2xl tracking-[0.15em] text-foreground">
-            LUMORO<span className="text-brand">X</span>
+          <span className="flex flex-col leading-none">
+            <span className="font-display text-2xl tracking-[0.15em] text-foreground">
+              LUMORO<span className="text-brand">X</span>
+            </span>
+            <span className="mt-0.5 text-[8px] font-semibold uppercase tracking-[0.2em] text-muted-foreground">Cinema · Discover</span>
           </span>
         </Link>
 

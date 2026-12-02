@@ -1,13 +1,14 @@
 import { createFileRoute, notFound, Link } from "@tanstack/react-router";
 import { queryOptions, useSuspenseQuery, useQuery } from "@tanstack/react-query";
-import { Star, Clock, Calendar, ArrowLeft, Heart, ThumbsUp, ThumbsDown, Play, X, ExternalLink } from "lucide-react";
+import { Clock, Calendar, ArrowLeft, Heart, ThumbsUp, ThumbsDown, Play, X, ExternalLink } from "lucide-react";
 import { motion } from "framer-motion";
 import { MoviePoster } from "@/components/MoviePoster";
 import { MovieRow } from "@/components/MovieRow";
+import { CinematicGallery } from "@/components/CinematicGallery";
 import { useUserStore } from "@/store/user";
 import { useState, useEffect, useRef, useMemo } from "react";
 import { cn } from "@/lib/utils";
-import { getMovieDetails, getSimilar, getMovieCredits, getByGenre, getWatchProviders, type CreditPerson, type WatchProvider } from "@/lib/tmdb.functions";
+import { getMovieDetails, getMovieImages, getSimilar, getMovieCredits, getByGenre, getWatchProviders, type CreditPerson, type WatchProvider } from "@/lib/tmdb.functions";
 import type { Movie } from "@/data/movies";
 import { getSemanticSimilar } from "@/lib/semantic.functions";
 import { JsonLd, itemListSchema } from "@/components/JsonLd";
@@ -49,10 +50,10 @@ export const Route = createFileRoute("/movie/$id")({
     };
   },
   head: ({ loaderData, params }) => {
-    if (!loaderData) return { meta: [{ title: "Movie — LumoroX AI" }] };
+    if (!loaderData) return { meta: [{ title: "Movie — Lumorox Cinema" }] };
     const url = `https://lumorox.vercel.app/movie/${params.id}`;
     const d = loaderData;
-    const title = `${d.title} (${d.year}) — Review, Trailer & Synopsis | LumoroX AI`;
+    const title = `${d.title} (${d.year}) — Review, Trailer & Synopsis | Lumorox Cinema`;
     const description =
       `${d.title} (${d.year}): ${d.overview}`.slice(0, 155).trim() + "…";
     const movieSchema: Record<string, unknown> = {
@@ -151,6 +152,11 @@ function MoviePage() {
     queryFn: () => getMovieCredits({ data: { id } }),
     staleTime: 6 * 60 * 60_000,
   });
+  const { data: stills = [] } = useQuery({
+    queryKey: ["tmdb", "images", id],
+    queryFn: () => getMovieImages({ data: { id } }),
+    staleTime: 24 * 60 * 60_000,
+  });
   const { play } = Route.useSearch();
   const [playing, setPlaying] = useState(Boolean(play));
   const liked = useUserStore((s) => s.likes.includes(id));
@@ -221,13 +227,15 @@ function MoviePage() {
 
   return (
     <article className="-mt-28 w-full min-w-0 overflow-x-clip md:-mt-16">
-      <div className="relative h-[70vh] min-h-[480px] w-full overflow-hidden">
+      <div className="relative h-[62vh] min-h-[460px] w-full overflow-hidden md:h-[70vh]">
         <MoviePoster
           movie={{ ...movie, posterUrl: movie.backdropUrl ?? movie.posterUrl }}
           rounded=""
-          className="scale-110 brightness-[0.4] blur-sm"
+          alt=""
+          className="scale-105 brightness-[0.5]"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-background via-background/60 to-background/40" />
+        <div className="absolute inset-0 bg-gradient-to-r from-background/80 via-background/25 to-background/10" />
+        <div className="absolute inset-0 bg-gradient-to-t from-background via-background/45 to-background/10" />
         <Link
           to="/"
           className="absolute left-4 top-24 inline-flex min-h-11 items-center gap-2 rounded-full glass px-3 py-1.5 text-sm text-foreground hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background md:top-20"
@@ -236,25 +244,37 @@ function MoviePage() {
         </Link>
       </div>
 
-      <div className="container relative mx-auto -mt-72 grid w-full min-w-0 grid-cols-1 gap-8 px-4 md:grid-cols-[260px_1fr] md:gap-10">
+      <div className="container relative mx-auto -mt-56 grid w-full min-w-0 grid-cols-1 gap-7 px-4 sm:-mt-64 md:-mt-72 md:grid-cols-[260px_minmax(0,1fr)] md:gap-10">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          className="mx-auto aspect-[2/3] w-56 overflow-hidden rounded-xl shadow-[var(--shadow-card)] md:w-full"
+          className="mx-auto aspect-[2/3] w-48 overflow-hidden border border-foreground/15 shadow-[var(--shadow-card)] sm:w-56 md:w-full"
         >
-          <MoviePoster movie={movie} rounded="rounded-xl" />
+          <MoviePoster movie={movie} rounded="" />
         </motion.div>
 
         <motion.div className="min-w-0" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}>
-          <h1 className="font-display text-4xl leading-none tracking-tight sm:text-6xl">{movie.title}</h1>
+          <p className="eyebrow-label">Lumorox film dossier · {movie.year || "Cinema"}</p>
+          <div className="mt-2 flex min-w-0 items-start justify-between gap-3 sm:gap-6">
+            <h1 className="min-w-0 font-display text-5xl leading-[0.92] text-foreground sm:text-6xl md:text-7xl">{movie.title}</h1>
+            <div className="rating-ring relative grid h-[76px] w-[76px] shrink-0 place-items-center sm:h-[92px] sm:w-[92px]" role="img" aria-label={`Rated ${movie.rating.toFixed(1)} out of 10`}>
+              <svg viewBox="0 0 100 100" className="absolute inset-0 h-full w-full -rotate-90" aria-hidden="true">
+                <circle cx="50" cy="50" r="43" fill="none" stroke="currentColor" strokeWidth="5" className="text-secondary" />
+                <circle cx="50" cy="50" r="43" fill="none" stroke="currentColor" strokeWidth="5" strokeLinecap="round" strokeDasharray={String(270.18)} strokeDashoffset={String(270.18 * (1 - Math.max(0, Math.min(10, movie.rating)) / 10))} className="text-gold" />
+              </svg>
+              <span className="font-display text-xl text-foreground sm:text-2xl">{movie.rating.toFixed(1)}</span>
+            </div>
+          </div>
+          {movie.originalTitle && movie.originalTitle !== movie.title && (
+            <p className="mt-2 text-sm text-muted-foreground">Original title · {movie.originalTitle}</p>
+          )}
           <div className="mt-3 flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
-            <span className="flex items-center gap-1 text-[var(--gold)]">
-              <Star className="h-4 w-4 fill-current" /> {movie.rating.toFixed(1)}
-            </span>
             <span className="flex items-center gap-1"><Calendar className="h-4 w-4" /> {movie.year}</span>
             {movie.runtime > 0 && (
               <span className="flex items-center gap-1"><Clock className="h-4 w-4" /> {Math.floor(movie.runtime / 60)}h {movie.runtime % 60}m</span>
             )}
+            {movie.originalLanguage && <span>{movie.originalLanguage.toUpperCase()}</span>}
+            {movie.countryName && <span>{movie.countryName}</span>}
           </div>
           <div className="mt-3 flex flex-wrap gap-2">
             {movie.genres.map((g: string) => (
@@ -262,7 +282,8 @@ function MoviePage() {
             ))}
           </div>
 
-          <p className="mt-5 max-w-3xl text-base leading-relaxed text-foreground/90">{movie.overview}</p>
+          {movie.tagline && <blockquote className="mt-5 border-l-2 border-gold pl-4 font-display text-xl text-gold sm:text-2xl">“{movie.tagline}”</blockquote>}
+          <p className="mt-4 max-w-3xl text-sm leading-7 text-foreground/85 sm:text-base">{movie.overview}</p>
 
           <div className="mt-6 flex flex-wrap gap-3">
             {movie.trailerYoutubeId && (
@@ -373,6 +394,8 @@ function MoviePage() {
           </div>
         </div>
       )}
+
+      <CinematicGallery title={movie.title} images={stills} />
 
       {(credits?.cast?.length || credits?.crew?.length) ? (
         <div className="container mx-auto mt-16 w-full min-w-0 px-4">

@@ -70,19 +70,19 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "LumoroX AI — Cinematic Movie Recommendations" },
-      { name: "description", content: "Discover your next favorite film. AI-powered movie recommendations, mood matching, watchlists, and a curated cinematic library." },
-      { name: "author", content: "LumoroX AI" },
+      { title: "Lumorox Cinema — Worldwide Film Discovery" },
+      { name: "description", content: "Explore world cinema, discover acclaimed films, watch official trailers, and find your next favorite movie." },
+      { name: "author", content: "Lumorox Cinema" },
       { name: "theme-color", content: "#0b0b0f" },
       { name: "google-adsense-account", content: "ca-pub-8810843904982932" },
       { name: "google-site-verification", content: "PqVwzZaX6p9MuaRQwduKzFZ2LiqWuyQtgIIAaY7zXNA" },
-      { property: "og:site_name", content: "LumoroX AI" },
-      { property: "og:title", content: "LumoroX AI — Cinematic Movie Recommendations" },
-      { property: "og:description", content: "Discover your next favorite film. AI-powered movie recommendations, mood matching, watchlists, and a curated cinematic library." },
+      { property: "og:site_name", content: "Lumorox Cinema" },
+      { property: "og:title", content: "Lumorox Cinema — Worldwide Film Discovery" },
+      { property: "og:description", content: "Explore world cinema, discover acclaimed films, watch official trailers, and find your next favorite movie." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:title", content: "LumoroX AI — Cinematic Movie Recommendations" },
-      { name: "twitter:description", content: "Discover your next favorite film. AI-powered movie recommendations, mood matching, watchlists, and a curated cinematic library." },
+      { name: "twitter:title", content: "Lumorox Cinema — Worldwide Film Discovery" },
+      { name: "twitter:description", content: "Explore world cinema, discover acclaimed films, watch official trailers, and find your next favorite movie." },
       { property: "og:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/attachments/og-images/0a35ce3e-51a2-45df-ab18-8b28a1cb5844" },
       { name: "twitter:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/attachments/og-images/0a35ce3e-51a2-45df-ab18-8b28a1cb5844" },
     ],
@@ -101,14 +101,14 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
           "@context": "https://schema.org",
           "@type": "WebSite",
           "@id": "https://lumorox.vercel.app/#website",
-          name: "LumoroX AI",
+          name: "Lumorox Cinema",
           url: "https://lumorox.vercel.app/",
           description:
             "AI-powered movie discovery: reviews, ratings, trailers, synopses and personalized recommendations.",
           inLanguage: "en",
           publisher: {
             "@type": "Organization",
-            name: "LumoroX AI",
+            name: "Lumorox Cinema",
             url: "https://lumorox.vercel.app/",
           },
           potentialAction: {
@@ -156,7 +156,7 @@ function RootComponent() {
         </main>
         {isHome && (
           <footer className="border-t border-border py-6 text-center text-xs text-muted-foreground">
-            <p>LumoroX AI · Powered by curated cinema & local intelligence</p>
+            <p>Lumorox Cinema · Stories worth discovering</p>
           </footer>
         )}
       </div>

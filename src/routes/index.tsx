@@ -71,10 +71,12 @@ const LANGUAGE_ROWS: Array<{ lang: string; title: string }> = [
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "LumoroX AI — Discover Your Next Favorite Movie" },
-      { name: "description", content: "Trending, top rated, and personalized movie recommendations powered by TMDB." },
-      { property: "og:title", content: "LumoroX AI — Discover Your Next Favorite Movie" },
-      { property: "og:description", content: "Trending, top rated, and personalized movie recommendations." },
+      { title: "Lumorox Cinema — Discover Your Next Favorite Film" },
+      { name: "description", content: "Explore world cinema, new releases, acclaimed films, trailers and thoughtful recommendations curated for your next great watch." },
+      { property: "og:title", content: "Lumorox Cinema — Discover Your Next Favorite Film" },
+      { property: "og:description", content: "Explore world cinema, new releases, acclaimed films, trailers and thoughtful recommendations." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
       { property: "og:url", content: "https://lumorox.vercel.app/" },
     ],
     links: [{ rel: "canonical", href: "https://lumorox.vercel.app/" }],
@@ -98,13 +100,11 @@ function HomePage() {
 
   return (
     <>
-      <h1 className="sr-only">
-        LumoroX AI — worldwide movie reviews, ratings, trailers, synopses and AI recommendations
-      </h1>
+      {!hero && <h1 className="sr-only">Lumorox Cinema — discover your next favorite film</h1>}
       {hero && <Hero movie={hero} />}
 
 
-      <div className="aurora space-y-2 pb-2">
+      <div className="space-y-2 pb-2">
         <Suspense fallback={<MovieRowSkeleton title="Top 10 Today" />}><TopTenRow /></Suspense>
         <MovieRow title="Trending This Week" subtitle="What the world is watching right now" movies={trendingList} />
         <Suspense fallback={<MovieRowSkeleton title="In Cinemas Now" />}><NowPlayingRow /></Suspense>
@@ -116,7 +116,8 @@ function HomePage() {
         <LazyRow fallback={<MovieRowSkeleton title="Coming Soon" />}><Suspense fallback={<MovieRowSkeleton title="Coming Soon" />}><UpcomingRow /></Suspense></LazyRow>
 
         <section aria-labelledby="region-releases" className="container mx-auto px-4 pt-8">
-          <h2 id="region-releases" className="text-gradient font-display text-2xl tracking-wide sm:text-3xl">
+          <p className="eyebrow-label">Cinema without borders</p>
+          <h2 id="region-releases" className="mt-1 font-display text-2xl text-foreground sm:text-3xl">
             New Releases Around the World
           </h2>
           <div className="accent-rule mt-2" />
@@ -148,9 +149,10 @@ function HomePage() {
 
 
         <section className="container mx-auto px-4 py-12">
-          <h2 className="text-gradient font-display text-3xl tracking-wide">Browse by Genre</h2>
+          <p className="eyebrow-label">Find your next frame</p>
+          <h2 className="mt-1 font-display text-3xl text-foreground">Browse by Genre</h2>
           <div className="accent-rule mt-2" />
-          <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">
+          <div className="genre-grid mt-6 grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3 md:grid-cols-4">
             {GENRES.map((g, i) => (
               <motion.div
                 key={g}
@@ -163,19 +165,15 @@ function HomePage() {
                   to="/genre/$genre"
                   params={{ genre: genreSlug(g) }}
                   aria-label={`Browse all ${g} movies, newest first`}
-                  className="group relative flex h-28 items-end overflow-hidden rounded-2xl border border-white/10 p-4 transition-all duration-300 hover:-translate-y-1 hover:border-brand/50 hover:shadow-[var(--shadow-glow)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
-                  style={{
-                    background: `linear-gradient(135deg, hsl(${(i * 37) % 360} 65% 26%), hsl(${(i * 37 + 60) % 360} 55% 10%))`,
-                  }}
+                  className="genre-tile group relative flex h-24 items-end overflow-hidden border border-foreground/10 p-3 transition-all duration-300 hover:-translate-y-1 hover:shadow-[var(--shadow-card)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background sm:h-28 sm:p-4"
                 >
                   <span
                     aria-hidden
-                    className="pointer-events-none absolute -right-4 -top-6 font-display text-7xl leading-none text-white/10 transition-transform duration-500 group-hover:scale-110 group-hover:text-white/20"
+                    className="pointer-events-none absolute -right-3 -top-5 font-display text-7xl leading-none text-foreground/15 transition-transform duration-500 group-hover:scale-110 group-hover:text-foreground/25"
                   >
                     {g.slice(0, 2).toUpperCase()}
                   </span>
-                  <span className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/55 to-transparent" />
-                  <span className="relative font-display text-xl tracking-wide text-white transition-transform duration-300 group-hover:translate-x-1">
+                  <span className="relative font-display text-lg text-foreground transition-transform duration-300 group-hover:translate-x-1 sm:text-xl">
                     {g}
                   </span>
                 </Link>
