@@ -244,19 +244,19 @@ function MoviePage() {
         </Link>
       </div>
 
-      <div className="container relative mx-auto -mt-56 grid w-full min-w-0 grid-cols-1 gap-7 px-4 sm:-mt-64 md:-mt-72 md:grid-cols-[260px_minmax(0,1fr)] md:gap-10">
+      <div className="container relative mx-auto -mt-56 grid w-full min-w-0 grid-cols-[84px_minmax(0,1fr)] gap-4 px-4 sm:-mt-64 sm:grid-cols-[112px_minmax(0,1fr)] sm:gap-6 md:-mt-72 md:grid-cols-[260px_minmax(0,1fr)] md:gap-10">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          className="mx-auto aspect-[2/3] w-48 overflow-hidden border border-foreground/15 shadow-[var(--shadow-card)] sm:w-56 md:w-full"
+          className="aspect-[2/3] w-full overflow-hidden border border-foreground/15 shadow-[var(--shadow-card)]"
         >
           <MoviePoster movie={movie} rounded="" />
         </motion.div>
 
         <motion.div className="min-w-0" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}>
           <p className="eyebrow-label">Lumorox film dossier · {movie.year || "Cinema"}</p>
-          <div className="mt-2 flex min-w-0 items-start justify-between gap-3 sm:gap-6">
-            <h1 className="min-w-0 font-display text-5xl leading-[0.92] text-foreground sm:text-6xl md:text-7xl">{movie.title}</h1>
+          <div className="mt-2 flex min-w-0 items-start justify-between gap-2 sm:gap-6">
+            <h1 className="min-w-0 font-display text-4xl leading-[0.92] text-foreground sm:text-6xl md:text-7xl">{movie.title}</h1>
             <div className="rating-ring relative grid h-[76px] w-[76px] shrink-0 place-items-center sm:h-[92px] sm:w-[92px]" role="img" aria-label={`Rated ${movie.rating.toFixed(1)} out of 10`}>
               <svg viewBox="0 0 100 100" className="absolute inset-0 h-full w-full -rotate-90" aria-hidden="true">
                 <circle cx="50" cy="50" r="43" fill="none" stroke="currentColor" strokeWidth="5" className="text-secondary" />
@@ -329,14 +329,14 @@ function MoviePage() {
 
           <div className="mt-6">
             <p className="text-xs font-medium uppercase tracking-widest text-muted-foreground">Your rating</p>
-            <div className="mt-2 flex gap-1">
+              <div className="mt-2 grid max-w-md grid-cols-5 gap-1.5 sm:grid-cols-10 sm:gap-1">
               {Array.from({ length: 10 }, (_, i) => i + 1).map((n) => (
                 <button
                   key={n}
                   onClick={() => rate(movie.id, n)}
                   aria-label={`Rate ${n} out of 10`} aria-pressed={(userRating ?? 0) === n}
-                  className={cn(
-                    "h-11 w-8 rounded-md text-xs font-semibold transition sm:h-9 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+                    className={cn(
+                      "min-h-11 w-full min-w-0 rounded-sm text-xs font-semibold transition sm:h-9 sm:min-h-9 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
                     (userRating ?? 0) >= n ? "bg-brand text-brand-foreground" : "bg-secondary text-muted-foreground hover:bg-accent",
                   )}
                 >
