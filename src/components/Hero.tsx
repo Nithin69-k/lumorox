@@ -47,9 +47,11 @@ export function Hero({ movie }: { movie: Movie }) {
           </h1>
 
           <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-foreground/80">
-            <span className="flex items-center gap-1.5 text-gold">
-              <Star className="h-4 w-4 fill-current" /> {movie.rating.toFixed(1)}
-            </span>
+            {movie.rating > 0 && (
+              <span className="flex items-center gap-1.5 text-gold">
+                <Star className="h-4 w-4 fill-current" /> {movie.rating.toFixed(1)}
+              </span>
+            )}
             <span>{movie.year || "New release"}</span>
             {runtime > 0 && <span>{Math.floor(runtime / 60)}h {runtime % 60}m</span>}
             <span className="hidden sm:inline">{movie.genres.slice(0, 3).join("  /  ")}</span>

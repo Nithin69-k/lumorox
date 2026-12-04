@@ -257,13 +257,17 @@ function MoviePage() {
           <p className="eyebrow-label">Lumorox film dossier · {movie.year || "Cinema"}</p>
           <div className="mt-2 flex min-w-0 items-start justify-between gap-2 sm:gap-6">
             <h1 className="min-w-0 font-display text-4xl leading-[0.92] text-foreground sm:text-6xl md:text-7xl">{movie.title}</h1>
-            <div className="rating-ring relative grid h-[76px] w-[76px] shrink-0 place-items-center sm:h-[92px] sm:w-[92px]" role="img" aria-label={`Rated ${movie.rating.toFixed(1)} out of 10`}>
-              <svg viewBox="0 0 100 100" className="absolute inset-0 h-full w-full -rotate-90" aria-hidden="true">
-                <circle cx="50" cy="50" r="43" fill="none" stroke="currentColor" strokeWidth="5" className="text-secondary" />
-                <circle cx="50" cy="50" r="43" fill="none" stroke="currentColor" strokeWidth="5" strokeLinecap="round" strokeDasharray={String(270.18)} strokeDashoffset={String(270.18 * (1 - Math.max(0, Math.min(10, movie.rating)) / 10))} className="text-gold" />
-              </svg>
-              <span className="font-display text-xl text-foreground sm:text-2xl">{movie.rating.toFixed(1)}</span>
-            </div>
+            {movie.rating > 0 ? (
+              <div className="rating-ring relative grid h-[76px] w-[76px] shrink-0 place-items-center sm:h-[92px] sm:w-[92px]" role="img" aria-label={`Rated ${movie.rating.toFixed(1)} out of 10`}>
+                <svg viewBox="0 0 100 100" className="absolute inset-0 h-full w-full -rotate-90" aria-hidden="true">
+                  <circle cx="50" cy="50" r="43" fill="none" stroke="currentColor" strokeWidth="5" className="text-secondary" />
+                  <circle cx="50" cy="50" r="43" fill="none" stroke="currentColor" strokeWidth="5" strokeLinecap="round" strokeDasharray={String(270.18)} strokeDashoffset={String(270.18 * (1 - Math.max(0, Math.min(10, movie.rating)) / 10))} className="text-gold" />
+                </svg>
+                <span className="font-display text-xl text-foreground sm:text-2xl">{movie.rating.toFixed(1)}</span>
+              </div>
+            ) : (
+              <span className="shrink-0 pt-2 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">Not rated</span>
+            )}
           </div>
           {movie.originalTitle && movie.originalTitle !== movie.title && (
             <p className="mt-2 text-sm text-muted-foreground">Original title · {movie.originalTitle}</p>
