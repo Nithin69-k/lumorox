@@ -264,3 +264,14 @@
 .genre-grid > :nth-child(6n + 5) .genre-tile { --genre-tone: var(--genre-rose); }
 .genre-grid > :nth-child(6n) .genre-tile { --genre-tone: var(--genre-olive); }
 
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
