@@ -4,12 +4,15 @@ import { Suspense, useEffect, useRef, useState, type ReactNode } from "react";
 import { MovieRow } from "@/components/MovieRow";
 import { MovieRowSkeleton } from "@/components/MovieCardSkeleton";
 import { Hero } from "@/components/Hero";
+import { MoviePoster } from "@/components/MoviePoster";
+import { Button } from "@/components/ui/button";
 import { GENRES, genreSlug } from "@/data/genres";
 import { motion } from "framer-motion";
+import { ArrowRight, Globe2 } from "lucide-react";
 import {
   getTrending, getPopular, getTopRated, getUpcoming, getByGenre,
   getNowPlaying, getLatestReleases,
-  getTopTenToday, getBestThisMonth, getAllTimeBest, getByLanguage, getRecentByRegion,
+  getTopTenToday, getBestThisMonth, getAllTimeBest,
 } from "@/lib/tmdb.functions";
 
 // Auto-refresh cadence for catalogue data (15 minutes)
@@ -25,47 +28,7 @@ const upcomingOpts = queryOptions({ queryKey: ["tmdb", "upcoming"], queryFn: () 
 const topTenOpts = queryOptions({ queryKey: ["tmdb", "topTenToday"], queryFn: () => getTopTenToday(), ...live });
 const bestMonthOpts = queryOptions({ queryKey: ["tmdb", "bestMonth"], queryFn: () => getBestThisMonth(), ...live });
 const allTimeOpts = queryOptions({ queryKey: ["tmdb", "allTimeBest"], queryFn: () => getAllTimeBest(), ...live });
-const langOpts = (lang: string, window?: "recent" | "all") =>
-  queryOptions({
-    queryKey: ["tmdb", "lang", lang, window ?? "all"],
-    queryFn: () => getByLanguage({ data: { lang, ...(window ? { window } : {}) } }),
-    ...live,
-  });
-const regionOpts = (region: string, lang?: string) =>
-  queryOptions({
-    queryKey: ["tmdb", "region", region, lang ?? "any"],
-    queryFn: () => getRecentByRegion({ data: { region, ...(lang ? { lang } : {}) } }),
-    ...live,
-  });
 const genreOpts = (g: string) => queryOptions({ queryKey: ["tmdb", "genre", g], queryFn: () => getByGenre({ data: { genre: g } }), ...live });
-
-// Recently released titles, grouped by country/region of release
-const REGION_ROWS: Array<{ region: string; lang?: string; title: string }> = [
-  { region: "IN", lang: "te", title: "New Releases in India · Telugu" },
-  { region: "IN", lang: "ta", title: "New Releases in India · Tamil" },
-  { region: "IN", lang: "hi", title: "New Releases in India · Hindi" },
-  { region: "US", title: "New Releases in the USA" },
-  { region: "GB", title: "New Releases in the UK" },
-  { region: "JP", lang: "ja", title: "New Releases in Japan" },
-  { region: "KR", lang: "ko", title: "New Releases in South Korea" },
-  { region: "CN", lang: "zh", title: "New Releases in China" },
-  { region: "FR", lang: "fr", title: "New Releases in France" },
-  { region: "ES", lang: "es", title: "New Releases in Spain" },
-];
-
-// Worldwide language rows shown on the home page
-const LANGUAGE_ROWS: Array<{ lang: string; title: string }> = [
-  { lang: "te", title: "Telugu Cinema" },
-  { lang: "ta", title: "Tamil Cinema" },
-  { lang: "kn", title: "Kannada Cinema" },
-  { lang: "ml", title: "Malayalam Cinema" },
-  { lang: "hi", title: "Hindi / Bollywood" },
-  { lang: "ja", title: "Japanese Cinema" },
-  { lang: "ko", title: "Korean Cinema" },
-  { lang: "zh", title: "Chinese Cinema" },
-  { lang: "es", title: "Spanish Cinema" },
-  { lang: "fr", title: "French Cinema" },
-];
 
 
 export const Route = createFileRoute("/")({
@@ -111,46 +74,10 @@ function HomePage() {
         <Suspense fallback={<MovieRowSkeleton title="New Movies" />}><LatestRow /></Suspense>
         <Suspense fallback={<MovieRowSkeleton title="Best This Month" />}><BestMonthRow /></Suspense>
         <Suspense fallback={<MovieRowSkeleton title="Popular Right Now" />}><PopularRow /></Suspense>
-        <LazyRow fallback={<MovieRowSkeleton title="Top Rated" />}><Suspense fallback={<MovieRowSkeleton title="Top Rated" />}><TopRatedRow /></Suspense></LazyRow>
-        <LazyRow fallback={<MovieRowSkeleton title="Best Movies of All Time" />}><Suspense fallback={<MovieRowSkeleton title="Best Movies of All Time" />}><AllTimeRow /></Suspense></LazyRow>
-        <LazyRow fallback={<MovieRowSkeleton title="Coming Soon" />}><Suspense fallback={<MovieRowSkeleton title="Coming Soon" />}><UpcomingRow /></Suspense></LazyRow>
 
-        <section aria-labelledby="region-releases" className="container mx-auto px-4 pt-8">
-          <p className="eyebrow-label">Cinema without borders</p>
-          <h2 id="region-releases" className="mt-1 font-display text-2xl text-foreground sm:text-3xl">
-            New Releases Around the World
-          </h2>
-          <div className="accent-rule mt-2" />
-          <p className="mt-2 text-sm text-muted-foreground">
-            The latest cinema releases country by country, refreshed daily.
-          </p>
-        </section>
-        {REGION_ROWS.map((r) => (
-          <LazyRow key={`${r.region}-${r.lang ?? "any"}`} fallback={<MovieRowSkeleton title={r.title} />}>
-            <Suspense fallback={<MovieRowSkeleton title={r.title} />}>
-              <RegionRow region={r.region} {...(r.lang ? { lang: r.lang } : {})} title={r.title} />
-            </Suspense>
-          </LazyRow>
-        ))}
-
-        {LANGUAGE_ROWS.map((l) => (
-          <LazyRow key={l.lang} fallback={<MovieRowSkeleton title={l.title} />}>
-            <Suspense fallback={<MovieRowSkeleton title={l.title} />}>
-              <LanguageRow lang={l.lang} title={l.title} />
-            </Suspense>
-          </LazyRow>
-        ))}
-
-        <LazyRow fallback={<MovieRowSkeleton title="Action & Adventure" />}><Suspense fallback={<MovieRowSkeleton title="Action & Adventure" />}><GenreRow genre="Action" title="Action & Adventure" /></Suspense></LazyRow>
-        <LazyRow fallback={<MovieRowSkeleton title="Mind-Bending Sci-Fi" />}><Suspense fallback={<MovieRowSkeleton title="Mind-Bending Sci-Fi" />}><GenreRow genre="Science Fiction" title="Mind-Bending Sci-Fi" /></Suspense></LazyRow>
-        <LazyRow fallback={<MovieRowSkeleton title="Drama Spotlight" />}><Suspense fallback={<MovieRowSkeleton title="Drama Spotlight" />}><GenreRow genre="Drama" title="Drama Spotlight" /></Suspense></LazyRow>
-        <LazyRow fallback={<MovieRowSkeleton title="Animation Picks" />}><Suspense fallback={<MovieRowSkeleton title="Animation Picks" />}><GenreRow genre="Animation" title="Animation Picks" /></Suspense></LazyRow>
-
-
-
-        <section className="container mx-auto px-4 py-12">
+        <section className="container mx-auto px-4 py-8 sm:py-10" aria-labelledby="browse-genres">
           <p className="eyebrow-label">Find your next frame</p>
-          <h2 className="mt-1 font-display text-3xl text-foreground">Browse by Genre</h2>
+          <h2 id="browse-genres" className="mt-1 font-display text-3xl text-foreground">Browse by Genre</h2>
           <div className="accent-rule mt-2" />
           <div className="genre-grid mt-6 grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3 md:grid-cols-4">
             {GENRES.map((g, i) => (
@@ -167,10 +94,7 @@ function HomePage() {
                   aria-label={`Browse all ${g} movies, newest first`}
                   className="genre-tile group relative flex h-24 items-end overflow-hidden border border-foreground/10 p-3 transition-all duration-300 hover:-translate-y-1 hover:shadow-[var(--shadow-card)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background sm:h-28 sm:p-4"
                 >
-                  <span
-                    aria-hidden
-                    className="pointer-events-none absolute -right-3 -top-5 font-display text-7xl leading-none text-foreground/15 transition-transform duration-500 group-hover:scale-110 group-hover:text-foreground/25"
-                  >
+                  <span aria-hidden className="pointer-events-none absolute -right-3 -top-5 font-display text-7xl leading-none text-foreground/15 transition-transform duration-500 group-hover:scale-110 group-hover:text-foreground/25">
                     {g.slice(0, 2).toUpperCase()}
                   </span>
                   <span className="relative font-display text-lg text-foreground transition-transform duration-300 group-hover:translate-x-1 sm:text-xl">
@@ -179,6 +103,41 @@ function HomePage() {
                 </Link>
               </motion.div>
             ))}
+          </div>
+        </section>
+
+        <LazyRow fallback={<MovieRowSkeleton title="Top Rated" />}><Suspense fallback={<MovieRowSkeleton title="Top Rated" />}><TopRatedRow /></Suspense></LazyRow>
+        <LazyRow fallback={<MovieRowSkeleton title="Best Movies of All Time" />}><Suspense fallback={<MovieRowSkeleton title="Best Movies of All Time" />}><AllTimeRow /></Suspense></LazyRow>
+        <LazyRow fallback={<MovieRowSkeleton title="Coming Soon" />}><Suspense fallback={<MovieRowSkeleton title="Coming Soon" />}><UpcomingRow /></Suspense></LazyRow>
+
+        <section className="my-6 border-y border-border bg-surface/40 py-10 sm:py-14" aria-labelledby="world-cinema-title">
+          <div className="container mx-auto grid items-center gap-8 px-4 md:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] md:gap-12">
+            <div className="min-w-0">
+              <p className="eyebrow-label flex items-center gap-2"><Globe2 aria-hidden className="h-4 w-4" /> Cinema without borders</p>
+              <h2 id="world-cinema-title" className="mt-3 max-w-xl font-display text-4xl leading-none text-foreground sm:text-5xl">
+                Stories from everywhere.
+              </h2>
+              <p className="mt-4 max-w-lg text-sm leading-relaxed text-muted-foreground sm:text-base">
+                Explore fresh discoveries by language and region — from Telugu and Tamil cinema to Japan, Korea, and beyond.
+              </p>
+              <Button asChild size="lg" className="mt-6 gap-2">
+                <Link to="/world-cinema">Explore World Cinema <ArrowRight aria-hidden className="h-4 w-4" /></Link>
+              </Button>
+            </div>
+            <div className="grid grid-cols-3 gap-3 md:justify-self-end md:gap-4">
+              {trendingList.slice(0, 3).map((movie, index) => (
+                <Link
+                  key={movie.id}
+                  to="/world-cinema"
+                  aria-label={`Explore world cinema, featuring ${movie.title}`}
+                  className={`block overflow-hidden rounded-sm border border-foreground/10 shadow-[var(--shadow-card)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background ${index === 1 ? "mt-6" : ""}`}
+                >
+                  <div className="aspect-[2/3] w-[25vw] max-w-[150px] sm:w-[30vw] md:w-[140px] lg:w-[165px]">
+                    <MoviePoster movie={movie} rounded="rounded-sm" />
+                  </div>
+                </Link>
+              ))}
+            </div>
           </div>
         </section>
 
@@ -235,16 +194,6 @@ function AllTimeRow() {
   const { data } = useSuspenseQuery(allTimeOpts);
   return <MovieRow title="Best Movies of All Time" movies={data} />;
 }
-function LanguageRow({ lang, title }: { lang: string; title: string }) {
-  const { data } = useSuspenseQuery(langOpts(lang));
-  return <MovieRow title={title} movies={data} />;
-}
-
-function RegionRow({ region, lang, title }: { region: string; lang?: string; title: string }) {
-  const { data } = useSuspenseQuery(regionOpts(region, lang));
-  return <MovieRow title={title} movies={data} subtitle="Newest first" />;
-}
-
 function TopRatedRow() {
   const { data } = useSuspenseQuery(topRatedOpts);
   return <MovieRow title="Top Rated" movies={data} />;
@@ -252,8 +201,4 @@ function TopRatedRow() {
 function UpcomingRow() {
   const { data } = useSuspenseQuery(upcomingOpts);
   return <MovieRow title="Coming Soon" movies={data} />;
-}
-function GenreRow({ genre, title }: { genre: string; title?: string }) {
-  const { data } = useSuspenseQuery(genreOpts(genre));
-  return <MovieRow title={title ?? genre} movies={data} />;
 }
