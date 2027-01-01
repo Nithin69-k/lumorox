@@ -18,6 +18,7 @@ import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
 import { Route as SearchRouteImport } from './routes/search'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as WatchlistRouteImport } from './routes/watchlist'
+import { Route as WorldCinemaRouteImport } from './routes/world-cinema'
 import { Route as GenreGenreRouteImport } from './routes/genre.$genre'
 import { Route as MovieIdRouteImport } from './routes/movie.$id'
 import { Route as ApiPublicHealthRouteImport } from './routes/api/public/health'
@@ -69,6 +70,11 @@ const WatchlistRoute = WatchlistRouteImport.update({
   path: '/watchlist',
   getParentRoute: () => rootRouteImport,
 } as any)
+const WorldCinemaRoute = WorldCinemaRouteImport.update({
+  id: '/world-cinema',
+  path: '/world-cinema',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const GenreGenreRoute = GenreGenreRouteImport.update({
   id: '/genre/$genre',
   path: '/genre/$genre',
@@ -106,6 +112,7 @@ export interface FileRoutesByFullPath {
   '/search': typeof SearchRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/watchlist': typeof WatchlistRoute
+  '/world-cinema': typeof WorldCinemaRoute
   '/genre/$genre': typeof GenreGenreRoute
   '/movie/$id': typeof MovieIdRoute
   '/api/public/health': typeof ApiPublicHealthRoute
@@ -122,6 +129,7 @@ export interface FileRoutesByTo {
   '/search': typeof SearchRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/watchlist': typeof WatchlistRoute
+  '/world-cinema': typeof WorldCinemaRoute
   '/genre/$genre': typeof GenreGenreRoute
   '/movie/$id': typeof MovieIdRoute
   '/api/public/health': typeof ApiPublicHealthRoute
@@ -139,6 +147,7 @@ export interface FileRoutesById {
   '/search': typeof SearchRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/watchlist': typeof WatchlistRoute
+  '/world-cinema': typeof WorldCinemaRoute
   '/genre/$genre': typeof GenreGenreRoute
   '/movie/$id': typeof MovieIdRoute
   '/api/public/health': typeof ApiPublicHealthRoute
@@ -157,6 +166,7 @@ export interface FileRouteTypes {
     | '/search'
     | '/sitemap.xml'
     | '/watchlist'
+    | '/world-cinema'
     | '/genre/$genre'
     | '/movie/$id'
     | '/api/public/health'
@@ -173,6 +183,7 @@ export interface FileRouteTypes {
     | '/search'
     | '/sitemap.xml'
     | '/watchlist'
+    | '/world-cinema'
     | '/genre/$genre'
     | '/movie/$id'
     | '/api/public/health'
@@ -189,6 +200,7 @@ export interface FileRouteTypes {
     | '/search'
     | '/sitemap.xml'
     | '/watchlist'
+    | '/world-cinema'
     | '/genre/$genre'
     | '/movie/$id'
     | '/api/public/health'
@@ -206,6 +218,7 @@ export interface RootRouteChildren {
   SearchRoute: typeof SearchRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   WatchlistRoute: typeof WatchlistRoute
+  WorldCinemaRoute: typeof WorldCinemaRoute
   GenreGenreRoute: typeof GenreGenreRoute
   MovieIdRoute: typeof MovieIdRoute
   ApiPublicHealthRoute: typeof ApiPublicHealthRoute
@@ -278,6 +291,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WatchlistRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/world-cinema': {
+      id: '/world-cinema'
+      path: '/world-cinema'
+      fullPath: '/world-cinema'
+      preLoaderRoute: typeof WorldCinemaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/genre/$genre': {
       id: '/genre/$genre'
       path: '/genre/$genre'
@@ -326,6 +346,7 @@ const rootRouteChildren: RootRouteChildren = {
   SearchRoute: SearchRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   WatchlistRoute: WatchlistRoute,
+  WorldCinemaRoute: WorldCinemaRoute,
   GenreGenreRoute: GenreGenreRoute,
   MovieIdRoute: MovieIdRoute,
   ApiPublicHealthRoute: ApiPublicHealthRoute,
